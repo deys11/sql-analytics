@@ -89,3 +89,30 @@ ORDER BY CASE aging_bucket
     WHEN '61-90 Days' THEN 4
     WHEN '90+ Days' THEN 5
 END;
+
+-- Query 2B: Q1 2026 DSO Calculation (90-Day Period: 2026-01-01 to 2026-03-31)
+WITH receipt_totals AS (
+    SELECT 
+        invoice_id,
+        SUM(paid_amount) AS total_paid
+    FROM cash_receipts
+    GROUP BY invoice_id
+),
+ar_metrics AS (
+    SELECT 
+        SUM(i.invoice_amount - COALESCE(r.total_paid, 0)) AS ending_ar,
+        SUM(CASE 
+            WHEN i.invoice_date BETWEEN '2026-01-01' AND '2026-03-31' 
+            THEN i.invoice_amount 
+            ELSE 0 
+        END) AS q1_credit_sales
+    FROM ar_invoices AS i
+    LEFT JOIN receipt_totals AS r 
+        ON i.invoice_id = r.invoice_id
+)
+SELECT 
+    ending_ar,
+    q1_credit_sales,
+    90 AS period_days,
+    ROUND((ending_ar / q1_credit_sales) * 90, 1) AS dso_days
+FROM ar_metrics;
