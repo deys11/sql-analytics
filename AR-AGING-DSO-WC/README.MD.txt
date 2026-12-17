@@ -24,22 +24,26 @@ The relational model separates customer master records, billing headers, and inc
 
 ## Key Findings (As of `2026-03-31`)
 
-### 1. Portfolio Snapshot
-* **Total Open AR:** `$1,137,000.00` across `10` open invoices
-* **Current (Not Yet Due):** `$667,000.00` (`4` invoices)
-* **Total Past Due:** `$470,000.00` (`6` invoices — **41.3%** of open receivables)
-* **Q1 2026 DSO (90-Day Period):** *[Pending Query 2B execution]*
+### 1. Portfolio Snapshot & Q1 2026 DSO
+* **Total Open AR (Ending AR):** `$1,137,000.00` across `10` open invoices
+* **Q1 2026 Credit Sales (90-Day Period):** `$1,199,000.00`
+* **Current (Not Yet Due):** `$667,000.00` (`4` invoices — **58.66%**)
+* **Total Past Due:** `$470,000.00` (`6` invoices — **41.34%** of open receivables)
+* **Q1 2026 DSO (90-Day Period):** **`85.3 days`** (`$1,137,000 / $1,199,000 × 90`)
 
-### 2. Actionable Credit & Collections Findings
-* **Credit Hold Escalation (`CUST-02` — BlueLine Logistics):** Carries `$100,000.00` in the `90+ Days` bucket (`INV-1005`, 105 days past due), while a subsequent `$110,000.00` invoice (`INV-1006`) is also past due (`4` days). Recommend immediate credit-block review prior to further shipments.
-* **Repeat Delinquency (`CUST-05` — Echo SaaS Solutions):** Both open invoices (`INV-1011` at 86 days past due and `INV-1012` at 19 days past due, totaling `$50,000.00`) have `$0.00` cash applied, signaling elevated write-off/bad-debt reserve risk in the SMB segment.
-* **High-Value Upcoming Maturities:** `Frontier Energy Corp` (`$320,000.00`, due `2026-04-16`) and `Apex Global Manufacturing` (`$195,000.00`, due `2026-05-04`) represent 45.3% of total open AR and sit in `Current`, requiring proactive pre-due-date cash collection tracking in early Q2.
+### 2. Aging Bucket Distribution (Query 2A)
+| Aging Bucket | Open Invoices | Bucket Balance | % of Total AR |
+| :--- | :---: | :---: | :---: |
+| Current | 4 | $667,000.00 | 58.66% |
+| 1-30 Days | 3 | $272,000.00 | 23.92% |
+| 31-60 Days | 1 | $70,000.00 | 6.16% |
+| 61-90 Days | 1 | $28,000.00 | 2.46% |
+| 90+ Days | 1 | $100,000.00 | 8.80% |
+| **Total** | **10** | **$1,137,000.00** | **100.00%** |
 
----
-
-## Repository Structure & Execution Order
-```text
-AR-AGING-DSO-WC/
-├── SCHEMA&SEED.sql   # Creates ar_working_capital_db, tables, constraints, and Q1 seed data
-├── AGING&DSO.sql     # Open invoice aging schedule, bucket summary, and Q1 DSO queries
-└── README.md         # Project documentation, methodology, and executive findings
+### 3. Actionable Credit & Collections Insights
+* **Working Capital Distortion (DSO Drivers):** An **85.3-day DSO** signals slow cash conversion relative to standard B2B terms, driven by two distinct factors:
+  * **Prior-Period Carryover (`$128,000.00`):** Two unpaid 2025 invoices (`INV-1005` for `$100,000` and `INV-1011` for `$28,000`) inflate Ending AR while sitting outside the Q1 `credit_sales` denominator.
+  * **Late-Quarter Billing Concentration (`$515,000.00`):** `Frontier Energy Corp` (`INV-1014`, `$320,000`, due `2026-04-16`) and `Apex Global Manufacturing` (`INV-1004`, `$195,000`, due `2026-05-04`) account for **45.3%** of Ending AR and remain `Current`.
+* **Credit Hold Escalation (`CUST-02` — BlueLine Logistics):** Carries `$100,000.00` in `90+ Days` (`INV-1005`, 105 days past due), while a subsequent `$110,000.00` invoice (`INV-1006`) is also past due (`4` days). Recommend immediate credit-block review prior to further shipments.
+* **Repeat Delinquency (`CUST-05` — Echo SaaS Solutions):** Both open invoices (`INV-1011` at 86 days past due and `INV-1012` at 19 days past due, totaling `$50,000.00`) have `$0.00` cash applied, signaling elevated bad-debt reserve risk in the SMB segment.
